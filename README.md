@@ -1,142 +1,240 @@
-# Proyecto Base de Datos – Restaurante
+Proyecto Base de Datos – Restaurante
 
-Repositorio del proyecto de Bases de Datos I – Universidad Latina de Costa Rica.  
+Repositorio del proyecto de Bases de Datos I – Universidad Latina de Costa Rica.
 Desarrollado por el equipo:
-- Val  
-- Tomás  
-- Tai  
-- Chris  
 
----
+Val
 
-## Descripción general
+Tomás
 
-Este proyecto implementa un sistema de gestión para un restaurante o negocio de comida rápida, modelando sus entidades principales: clientes, empleados, mesas, reservas, pedidos, productos, ingredientes y métodos de pago.
+Tai
 
-El objetivo fue aplicar los conceptos vistos en clase:
-- Modelo Entidad–Relación (E–R)
-- Restricciones (PRIMARY KEY, FOREIGN KEY, CHECK, UNIQUE, DEFAULT)
-- Creación de vistas con distintos tipos de JOIN (INNER, LEFT, LEFT EXCLUIDO)
-- Uso de diagramas de Venn para representar relaciones entre entidades
+Chris
 
----
+Descripción general
 
-## Estructura del proyecto
+Este proyecto implementa un sistema de gestión para un restaurante o negocio de comida rápida, modelando sus entidades principales: clientes, empleados, mesas, reservas, pedidos, productos, ingredientes, categorías y métodos de pago.
+
+Incluye:
+
+Modelo E–R
+
+Restricciones de integridad (PK, FK, CHECK, UNIQUE, DEFAULT)
+
+Inserción de datos de prueba
+
+Creación de vistas con INNER JOIN, LEFT JOIN y exclusiones
+
+Procedimientos almacenados para inserción/actualización (upserts)
+
+Procedimientos con operadores (LIKE, BETWEEN, EXISTS, NOT EXISTS)
+
+Funciones de agregación, funciones de fila y funciones propias
+
+Triggers de auditoría con bitácora
+
+Ejemplos de ejecución (smoke tests)
 
 restaurante-db/
 ├─ sql/
-│ └─ 00_bootstrap_restaurante.sql ← script principal (creación, datos y vistas)
+│  ├─ 00_bootstrap_restaurante.sql     ← creación completa de BD, datos y vistas
+│  ├─ 01_procedimientos_upsert.sql     ← guardar/actualizar cada tabla
+│  ├─ 02_procedimientos_consulta.sql   ← operadores, cálculos e informes
+│  ├─ 03_funciones.sql                 ← funciones de agregación, fila y propias
+│  ├─ 04_bitacora_triggers.sql         ← tabla de auditoría + triggers
+│  └─ 05_demo_exposicion.sql           ← scripts de presentación
 ├─ docs/
-│ └─ venn/ ← diagramas de Venn usados en la exposición
+│  └─ venn/                            ← diagramas explicativos de la exposición
 └─ README.md
 
-yaml
-Copy code
+Requisitos técnicos
 
----
+Microsoft SQL Server 2019 o superior
 
-## Requisitos técnicos
+SQL Server Management Studio (SSMS) 21
 
-- Microsoft SQL Server 2019 o superior  
-- SQL Server Management Studio (SSMS) 21  
-- Permisos de administrador para crear bases de datos locales
+Permisos suficientes para crear bases de datos
 
----
+Ejecución paso a paso
+1. Abrir SSMS 21
 
-## Ejecución paso a paso
+Y conectarse a la instancia local.
 
-1. Abrir SQL Server Management Studio (SSMS) 21 y conectarse a la instancia local.  
 2. Abrir el archivo:
+
 sql/00_bootstrap_restaurante.sql
 
-markdown
-Copy code
-3. Ejecutar todo el script (F5).  
-El script realizará automáticamente:
-- Creación de la base de datos `Restaurante`
-- Creación de las tablas con sus restricciones
-- Inserción de datos de prueba
-- Creación de las vistas
-- Ejecución de pruebas rápidas (SELECT TOP (3))
+Este script realiza:
 
-4. Verificar que la base esté creada correctamente:
-```sql
+Creación de la base de datos Restaurante
+
+Creación de las tablas con todas las restricciones
+
+Inserción de datos de prueba
+
+Creación de 11 vistas
+
+Smoke tests iniciales
+
+3. Ejecutar todo el script (F5)
+
+Verificar:
+
 SELECT DB_NAME() AS Contexto, COUNT(*) AS Tablas FROM sys.tables;
 SELECT name FROM sys.views;
-Tablas principales
-Tabla	Descripción
-Cliente	Registra los datos de los clientes
-Empleado	Guarda los empleados del restaurante
-Mesa	Define número, capacidad y estado
-Reserva	Asocia clientes con mesas y horarios
-Metodo_Pago	Formas de pago disponibles
-Pedido	Encabezado de los pedidos realizados
-Categoria	Clasifica los productos
-Ingredientes	Inventario de insumos
-Producto	Menú del restaurante
-Detalle_Pedido	Detalle de los productos dentro de cada pedido
 
-Vistas creadas
-#	Nombre de la vista	Tipo de JOIN / Descripción
-1	ReservasEnMesa	INNER JOIN entre Reserva, Cliente y Mesa
-2	Pedidos_Por_Cliente	INNER JOIN entre Pedido y Cliente
-3	ProductoCategoria	INNER JOIN entre Producto y Categoria
-4	DetalleClientes	INNER JOIN (detalle del pedido por cliente)
-5	MetodoPagoCliente	INNER JOIN (pedido con método de pago)
-6	MesasNoReserva	LEFT JOIN excluido (mesas sin reserva)
-7	ClientesQueNoHanPedido	LEFT JOIN excluido (clientes sin pedidos)
-8	EmpleadosPedidos	LEFT JOIN (empleados y los pedidos que atendieron)
-9	ingredientes	INNER JOIN (productos con ingredientes)
-10	Todos	LEFT JOIN (todos los clientes y sus reservas)
-11	ClientesConPedidosSinReserva	INNER JOIN + LEFT excluido + GROUP BY (clientes con pedidos pero sin reservas)
+| Tabla          | Descripción                         |
+| -------------- | ----------------------------------- |
+| Cliente        | Datos del cliente                   |
+| Empleado       | Personal del restaurante            |
+| Mesa           | Número, capacidad y estado          |
+| Reserva        | Reservas por cliente y mesa         |
+| Metodo_Pago    | Formas de pago                      |
+| Pedido         | Encabezado de los pedidos           |
+| Categoria      | Clasificación de productos          |
+| Ingredientes   | Inventario de insumos               |
+| Producto       | Menú del restaurante                |
+| Detalle_Pedido | Detalle de productos en cada pedido |
+| Bitacora       | Tabla de auditoría                  |
 
-Vista adicional destacada
-ClientesConPedidosSinReserva
+| #  | Nombre                       | Descripción                              |
+| -- | ---------------------------- | ---------------------------------------- |
+| 1  | ReservasEnMesa               | INNER JOIN entre Reserva, Cliente y Mesa |
+| 2  | Pedidos_Por_Cliente          | INNER JOIN entre Pedido y Cliente        |
+| 3  | ProductoCategoria            | INNER JOIN entre Producto y Categoria    |
+| 4  | DetalleClientes              | Detalles del pedido por cliente          |
+| 5  | MetodoPagoCliente            | Pedido con su método de pago             |
+| 6  | MesasNoReserva               | Mesas sin reservas (LEFT excluido)       |
+| 7  | ClientesQueNoHanPedido       | Clientes sin pedidos                     |
+| 8  | EmpleadosPedidos             | Empleados con pedidos (LEFT JOIN)        |
+| 9  | ingredientes                 | Productos con ingredientes               |
+| 10 | Todos                        | Todos los clientes y sus reservas        |
+| 11 | ClientesConPedidosSinReserva | Clientes con pedidos pero sin reservas   |
 
-Esta vista muestra los clientes que han realizado pedidos pero no tienen ninguna reserva registrada.
-Utiliza un INNER JOIN con Pedido y un LEFT JOIN excluido con Reserva.
+Procedimientos almacenados
 
-sql
-Copy code
-CREATE VIEW dbo.ClientesConPedidosSinReserva AS
-SELECT 
-    c.id_cliente,
-    c.nombre_cliente,
-    c.apellido_cliente,
-    COUNT(DISTINCT p.id_pedido) AS cantidad_pedidos,
-    SUM(p.total) AS gasto_total
-FROM dbo.Cliente  AS c
-INNER JOIN dbo.Pedido  AS p ON p.id_cliente = c.id_cliente
-LEFT  JOIN dbo.Reserva AS r ON r.id_cliente = c.id_cliente
-WHERE r.id_reserva IS NULL
-GROUP BY c.id_cliente, c.nombre_cliente, c.apellido_cliente;
-Diagramas y exposición
-Durante la exposición se presentaron diagramas de Venn para explicar:
+El proyecto incluye:
 
-Relaciones entre clientes y reservas
+1. Guardar o actualizar cada tabla (upsert)
 
-Relaciones entre pedidos y productos
+sp_guardarCliente
 
-Consultas de exclusión (clientes sin pedidos, mesas sin reservas)
+sp_guardarEmpleado
 
-Estos diagramas se encuentran en la carpeta docs/venn/.
+sp_guardarMesa
 
-Verificación rápida (Smoke Tests)
-sql
-Copy code
+sp_guardar_pedido
+
+sp_guardar_categoria
+
+sp_guardar_ingrediente
+
+sp_guardarReserva
+
+sp_guardarMetodoPago
+
+sp_guardarProducto
+
+sp_guardarDetallePedido
+
+Cumple el requisito de la parte 1.1.1.
+
+| SP                            | Operador         |
+| ----------------------------- | ---------------- |
+| `sp_buscarClienteNombre`      | LIKE             |
+| `sp_buscarPedidosPrecio`      | BETWEEN          |
+| `sp_empleados_con_pedidos`    | EXISTS           |
+| `sp_empleados_sin_pedidos`    | NOT EXISTS       |
+| `sp_productos_por_categorias` | Simulación de IN |
+
+Además:
+
+sp_clasificar_cliente contiene cálculo matemático + estructura IF.
+
+Cumple la parte 1.1.2 y 1.1.3.
+
+Funciones implementadas
+Funciones de agregación (COUNT, SUM, AVG, MIN, MAX)
+
+fn_totalClientes
+
+fn_stock_maximo
+
+fn_totalPedidos
+
+fn_promedioPrecioProductos
+
+fn_minimoTotalPedido
+
+Funciones de fila (UPPER, LOWER, LEFT, RIGHT, LEN)
+
+fn_nombreCompletoMayus
+
+fn_ultimos4_telefono
+
+fn_correoMinuscula
+
+fn_inicialesCliente
+
+fn_longitudNombreProducto
+
+Funciones propias
+
+fn_totalGastadoCliente
+
+fn_nivelCliente
+
+Procedimientos que usan funciones propias
+
+sp_resumenCliente
+
+sp_listarClientesConNivel
+
+Cumple completamente la parte 1.2.
+
+Bitácora y triggers
+Tabla creada:
+
+Bitacora (
+  entidad,
+  fecha_hora,
+  actividad,
+  dato_manipulado
+)
+
+Triggers implementados:
+
+trg_Detalle_Pedido_Insert
+
+trg_Detalle_Pedido_Update
+
+trg_Detalle_Pedido_Delete
+
+Cada trigger registra automáticamente la operación en la bitácora.
+Con esto se cumple el apartado 1.3.
+
+Smoke Tests sugeridos
+
 SELECT DB_NAME() AS Contexto, COUNT(*) AS Tablas FROM sys.tables;
-SELECT TOP 3 * FROM dbo.Cliente;
-SELECT TOP 3 * FROM dbo.ReservasEnMesa;
-SELECT TOP 3 * FROM dbo.ClientesConPedidosSinReserva;
+SELECT TOP 3 * FROM Cliente;
+SELECT TOP 3 * FROM ReservasEnMesa;
+SELECT TOP 3 * FROM ClientesConPedidosSinReserva;
+
+EXEC sp_buscarClienteNombre 'a';
+EXEC sp_resumenCliente 1;
+EXEC sp_listarClientesConNivel;
+
+SELECT * FROM Bitacora;
+
 Créditos del equipo
-Val – Diseño del diagrama E–R
-
-Tomás – Creación de tablas y carga de datos
-
-Tai – Creación de vistas y diagramas de Venn
-
-Chris – Integración final, GitHub y optimización de consultas
+| Integrante | Responsabilidades                                                                                                      |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Val**    | Diagramas E–R, apoyo en funciones y presentación final                                                                 |
+| **Tomás**  | Creación de tablas, datos iniciales y varios procedimientos de upsert                                                  |
+| **Tai**    | Vistas principales, procedimientos con operadores y primeras funciones                                                 |
+| **Chris**  | Integración final del proyecto completo, GitHub, triggers, funciones propias, procedimientos restantes y documentación |
 
 Licencia
+
 Uso académico exclusivo – Proyecto Bases de Datos I
 Universidad Latina de Costa Rica
